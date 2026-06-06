@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1,
+        "question": "What is discrete mathematics?",
+        "expected_keywords": ["finite", "distinct", "countable", "objects"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
+    },
+    {
+        "id": 2,
+        "question": "Why is discrete mathematics important in computing?",
+        "expected_keywords": ["computing", "discrete", "computers", "systems"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
+    },
+    {
+        "id": 3,
+        "question": "What kind of objects does discrete mathematics study?",
+        "expected_keywords": ["finite", "countable", "infinite", "separate"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
+    }
+]   

@@ -1,0 +1,35 @@
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_community.vectorstores import Chroma
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+def load_docs(data_dir: str = "data/raw"):
+    docs = []
+    for filename in os.listdir(data_dir):
+        if filename.endswith(".pdf"):
+            loader = PyPDFLoader(os.path.join(data_dir, filename))
+            docs.extend(loader.load())
+    return docs
+
+def chunk_docs(docs):
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=500,
+        chunk_overlap=50
+    )
+    return splitter.split_documents(docs)
+
+def build_index(chunks, persist_dir: str = "data/vectorstore"):
+    embedding_function = GoogleGenerativeAIEmbeddings(
+        model="models/gemini-embedding-001",
+        google_api_key=os.getenv("GEMINI_API_KEY")
+    )
+    vectorstore = Chroma.from_documents(
+        documents=chunks,
+        embedding=embedding_function,
+        persist_directory=persist_dir
+    )
+    return vectorstore
