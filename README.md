@@ -98,7 +98,7 @@ The repo ships with an index already built from the sample PDF in `data/raw/`, s
 python -c "from rag.ingest import load_docs, chunk_docs, build_index; build_index(chunk_docs(load_docs()))"
 ```
  
-This rebuilds `data/vectorstore/` from scratch.
+This rebuilds `data/vectorstore/` from scratch. Restart the server afterwards so it loads the new index.
  
 The chat model defaults to `gemini-3.5-flash-lite`. To use a different one, set `GEMINI_MODEL` in `.env`.
  
