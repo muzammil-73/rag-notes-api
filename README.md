@@ -37,6 +37,7 @@ rag-notes-api/
 ├── data/
 │   ├── raw/           # Source documents (PDFs)
 │   └── vectorstore/   # Persisted Chroma vector index
+├── tests/             # API tests (LLM and retriever are mocked, no key needed)
 ├── .env.example
 ├── requirements.txt
 └── README.md
@@ -56,15 +57,17 @@ rag-notes-api/
  
 ## How to Run
  
+Requires Python 3.11 and a free [Gemini API key](https://aistudio.google.com/apikey).
+ 
 ```bash
 # Clone the repo
 git clone https://github.com/muzammil-73/rag-notes-api
 cd rag-notes-api
  
 # Create and activate virtual environment
-python -m venv .venv
-.venv\Scripts\activate       # Windows
+python3 -m venv .venv
 source .venv/bin/activate    # Mac/Linux
+# .venv\Scripts\activate     # Windows (use "python" instead of "python3")
  
 # Install dependencies
 pip install -r requirements.txt
@@ -74,21 +77,36 @@ cp .env.example .env
 # Add your Gemini API key to .env
 ```
  
-**Ingest your documents:**
- 
-Add PDF files to `data/raw/`, then run:
- 
-```bash
-python -c "from rag.ingest import load_docs, chunk_docs, build_index; build_index(chunk_docs(load_docs()))"
-```
- 
 **Start the server:**
  
 ```bash
 uvicorn app.main:app --reload
 ```
  
-**Try it at:** `http://localhost:8000/docs`
+**Try it at:** `http://localhost:8000/docs`, or from another terminal:
+ 
+```bash
+curl -X POST http://localhost:8000/ask -H "Content-Type: application/json" \
+  -d '{"question": "What is discrete mathematics?"}'
+```
+ 
+**Ingest your own documents (optional):**
+ 
+The repo ships with an index already built from the sample PDF in `data/raw/`, so you can skip this step. To use your own documents, put PDF files in `data/raw/` and run:
+ 
+```bash
+python -c "from rag.ingest import load_docs, chunk_docs, build_index; build_index(chunk_docs(load_docs()))"
+```
+ 
+This rebuilds `data/vectorstore/` from scratch.
+ 
+The chat model defaults to `gemini-3.5-flash-lite`. To use a different one, set `GEMINI_MODEL` in `.env`.
+ 
+**Run the tests** (no API key needed):
+ 
+```bash
+python -m pytest tests -q
+```
  
 ---
  
@@ -121,17 +139,21 @@ uvicorn app.main:app --reload
 }
 ```
  
+The API returns the top 3 chunks as `sources`. `score` is currently a placeholder and is always `0.0`.
+ 
 ---
  
 ## Evaluation Harness
  
 A simple evaluation script runs curated questions through the `/ask` endpoint and checks whether the answers contain expected keywords:
  
+Start the server first (see How to Run), then in another terminal:
+ 
 ```bash
 python eval/evaluate.py
 ```
  
-Each question is marked PASS if at least 2 expected keywords appear in the answer. This measures whether retrieval is surfacing the right chunks and whether the LLM is staying grounded in the source material.
+There are currently 3 questions. Each is marked PASS if at least 2 expected keywords appear in the answer. This is a rough end-to-end check of retrieval and generation together. It does not score retrieval on its own.
  
 ---
  
@@ -162,3 +184,9 @@ Each question is marked PASS if at least 2 expected keywords appear in the answe
 - Return actual similarity scores from Chroma instead of placeholder 0.0
 - Expand the evaluation harness with more questions and formal retrieval metrics (Recall@K)
 - Add Docker support for easy deployment
+
+---
+
+## License
+
+The code is released under the [MIT License](LICENSE).

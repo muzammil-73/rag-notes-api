@@ -12,3 +12,6 @@ __pycache__/
 # OS / editor files
 .DS_Store
 *.code-workspace
+
+# Test cache
+.pytest_cache/

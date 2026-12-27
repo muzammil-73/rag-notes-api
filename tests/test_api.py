@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 from langchain_core.documents import Document
 
-import app.api
+from app import api as api_module
 from app.deps import get_retriever_cached
 from app.main import app
 from rag.ingest import chunk_docs
@@ -29,7 +29,7 @@ def test_echo():
 
 def test_ask_returns_answer_and_sources(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(app.api, "call_llm", lambda question, chunks: "A grounded answer.")
+    monkeypatch.setattr(api_module, "call_llm", lambda question, chunks: "A grounded answer.")
     app.dependency_overrides[get_retriever_cached] = lambda: FakeRetriever()
     try:
         response = client.post("/ask", json={"question": "What is discrete mathematics?"})
