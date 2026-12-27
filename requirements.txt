@@ -1,0 +1,14 @@
+fastapi==0.169.1
+uvicorn==0.58.0
+pydantic==2.14.4
+python-dotenv==1.2.5
+google-genai==3.12.0
+langchain-core==1.9.7
+langchain-community==0.4.2
+langchain-text-splitters==1.2.0
+langchain-google-genai==4.6.1
+chromadb==1.5.9
+pypdf==7.4.2
+requests==2.34.2
+pytest==9.2.0
+httpx==0.29.0
