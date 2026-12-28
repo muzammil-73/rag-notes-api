@@ -1,6 +1,6 @@
 # RAG Notes API
  
-A retrieval-augmented generation (RAG) API that answers questions grounded in your own documents. Load course notes or technical PDFs, and ask questions via a FastAPI backend - the system retrieves the most relevant passages and uses an LLM to generate a cited, grounded answer.
+A retrieval-augmented generation (RAG) API that answers questions grounded in your own documents. Load notes or technical documents (PDF, Markdown or plain text), and ask questions via a FastAPI backend - the system retrieves the most relevant passages and uses an LLM to generate a cited, grounded answer.
  
 ---
  
@@ -27,7 +27,7 @@ rag-notes-api/
 │   ├── schemas.py     # Pydantic models for request/response structure
 │   └── deps.py        # Loads retriever once into memory via lru_cache
 ├── rag/
-│   ├── ingest.py      # Loads PDFs, chunks them, builds and persists Chroma index
+│   ├── ingest.py      # Loads documents, chunks them, builds and persists Chroma index
 │   ├── retrieval.py   # Loads saved Chroma index and returns a retriever
 │   ├── llm.py         # Builds prompt and calls Gemini, with exponential backoff
 │   └── config.py      # Configuration placeholder
@@ -35,7 +35,7 @@ rag-notes-api/
 │   ├── questions.json # Curated questions with expected keywords
 │   └── evaluate.py   # Scores retrieval hit rate and answer keyword accuracy
 ├── data/
-│   ├── raw/           # Source documents (PDFs)
+│   ├── raw/           # Source documents (PDF, .md, .txt)
 │   └── vectorstore/   # Persisted Chroma vector index
 ├── tests/             # API and evaluation tests (no API key needed)
 ├── .env.example
@@ -58,6 +58,8 @@ rag-notes-api/
 ## How to Run
  
 Requires Python 3.11 and a free [Gemini API key](https://aistudio.google.com/apikey).
+ 
+**Sample document:** `data/raw/sample_http_caching.md` is a short sample document on HTTP caching, written as demo content for this repo. It is not course material or personal notes. Replace it with your own documents to search them instead.
  
 ```bash
 # Clone the repo
@@ -87,12 +89,12 @@ uvicorn app.main:app --reload
  
 ```bash
 curl -X POST http://localhost:8000/ask -H "Content-Type: application/json" \
-  -d '{"question": "What is discrete mathematics?"}'
+  -d '{"question": "What does a cache do on the web?"}'
 ```
  
 **Ingest your own documents (optional):**
  
-The repo ships with an index already built from the sample PDF in `data/raw/`, so you can skip this step. To use your own documents, put PDF files in `data/raw/` and run:
+The repo ships with an index already built from a sample document, so you can skip this step. To use your own documents, put PDF, Markdown (`.md`) or text (`.txt`) files in `data/raw/` and run:
  
 ```bash
 python -c "from rag.ingest import load_docs, chunk_docs, build_index; build_index(chunk_docs(load_docs()))"
@@ -121,18 +123,18 @@ python -m pytest tests -q
 **Example `/ask` request:**
 ```json
 {
-  "question": "What is discrete mathematics?"
+  "question": "What does a cache do on the web?"
 }
 ```
  
 **Example response** (real output, trimmed to the first of the 3 sources):
 ```json
 {
-  "answer": "Based on the provided context, discrete mathematics is a collection of mathematical topics that examine and use finite or countably infinite mathematical objects. It studies objects that are distinct and separate rather than continuous.",
+  "answer": "Based on the provided context, a cache keeps a copy of a response so the same request can be answered again without doing all the work twice.",
   "sources": [
     {
-      "snippet": "Introduction to Discrete Mathematics\nDiscrete mathematics studies objects that aredistinctandseparate\nrather than continuous.\nFocus onfiniteorcountably infiniteobjects\nClassical mathematics deals with",
-      "source": "data/raw\\Intro_to_Discrete_Math.pdf",
+      "snippet": "## What a cache does\n\nA cache keeps a copy of a response so the same request can be answered again without doing all the work twice. On the web, caches live in several places: inside the browser, in a",
+      "source": "data/raw/sample_http_caching.md",
       "score": 0.0
     }
   ]
@@ -147,7 +149,7 @@ The API returns the top 3 chunks as `sources`. `score` is currently a placeholde
  
 A small evaluation script that checks answers for expected keywords over curated questions. It also checks retrieval on its own, and reports the two numbers separately.
  
-`eval/questions.json` has 9 curated questions about the sample PDF. Each one lists the file it should be answered from (`expected_source`) and a few keywords from that part of the PDF (`expected_keywords`).
+`eval/questions.json` has 9 curated questions about the sample document. Each one lists the file it should be answered from (`expected_source`) and a few keywords from that part of the document (`expected_keywords`).
  
 - **Retrieval hit rate:** a question is a hit when the top 3 retrieved chunks come from the expected file *and* together contain at least 2 of the expected keywords.
 - **Answer keyword accuracy:** a question passes when the generated answer contains at least 2 of the expected keywords.
@@ -164,9 +166,9 @@ python eval/evaluate.py --retrieval-only   # retrieval only, no LLM calls
 | Metric | Result |
 |---|---|
 | Retrieval hit rate (top 3) | 9 / 9 (100%) |
-| Answer keyword accuracy | 9 / 9 (100%) |
+| Answer keyword accuracy | 8 / 9 (89%) |
  
-Read these numbers with care. The index holds only 10 chunks from one 6-page PDF, so the top 3 chunks already cover almost a third of it, and the expected-file check always passes when there is only one file. These are keyword checks, not a judgement of answer quality. The chunk size (500), overlap (50) and top-k (3) were chosen up front and have not been tuned against this evaluation.
+Read these numbers with care. The index holds only 12 chunks from one short document, so the top 3 chunks already cover a quarter of it, and the expected-file check always passes when there is only one file. These are keyword checks, not a judgement of answer quality. The chunk size (500), overlap (50) and top-k (3) were chosen up front and have not been tuned against this evaluation.
  
 The scoring logic is covered by `tests/test_eval.py`, which uses a small fixture and a fake embedder so it runs without an API key.
 
@@ -195,7 +197,6 @@ The scoring logic is covered by `tests/test_eval.py`, which uses a small fixture
 ## Next Steps
  
 - Add a frontend UI - a simple HTML/JS interface for non-technical users to ask questions without using the Swagger docs
-- Support multiple document types (`.md`, `.txt`) in addition to PDFs
 - Return actual similarity scores from Chroma instead of placeholder 0.0
 - Expand the evaluation set and add more documents, so the source check means something
 - Add Docker support for easy deployment
