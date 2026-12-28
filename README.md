@@ -125,14 +125,14 @@ python -m pytest tests -q
 }
 ```
  
-**Example response:**
+**Example response** (real output, trimmed to the first of the 3 sources):
 ```json
 {
-  "answer": "Discrete mathematics studies objects that are distinct and separate rather than continuous...",
+  "answer": "Based on the provided context, discrete mathematics is a collection of mathematical topics that examine and use finite or countably infinite mathematical objects. It studies objects that are distinct and separate rather than continuous.",
   "sources": [
     {
-      "snippet": "Introduction to Discrete Mathematics. Discrete mathematics studies objects that are distinct...",
-      "source": "data/raw/Intro_to_Discrete_Math.pdf",
+      "snippet": "Introduction to Discrete Mathematics\nDiscrete mathematics studies objects that aredistinctandseparate\nrather than continuous.\nFocus onfiniteorcountably infiniteobjects\nClassical mathematics deals with",
+      "source": "data/raw\\Intro_to_Discrete_Math.pdf",
       "score": 0.0
     }
   ]
@@ -145,20 +145,31 @@ The API returns the top 3 chunks as `sources`. `score` is currently a placeholde
  
 ## Evaluation Harness
  
-`eval/questions.json` has 9 curated questions about the sample PDF. Each one lists the file it should be answered from (`expected_source`) and a few keywords that appear in that part of the PDF (`expected_keywords`). `eval/evaluate.py` scores two things separately:
+A small evaluation script that checks answers for expected keywords over curated questions. It also checks retrieval on its own, and reports the two numbers separately.
  
-- **Retrieval hit rate:** a question is a hit when the top 3 retrieved chunks come from the expected file *and* together contain at least 2 of the expected keywords. With only one PDF in the index, the file check always passes, so the keyword check is what actually measures retrieval for now.
+`eval/questions.json` has 9 curated questions about the sample PDF. Each one lists the file it should be answered from (`expected_source`) and a few keywords from that part of the PDF (`expected_keywords`).
+ 
+- **Retrieval hit rate:** a question is a hit when the top 3 retrieved chunks come from the expected file *and* together contain at least 2 of the expected keywords.
 - **Answer keyword accuracy:** a question passes when the generated answer contains at least 2 of the expected keywords.
  
-Both are simple keyword checks, not a human judgement of answer quality. Run from the repo root (needs your Gemini key in `.env`; no server needed):
+Run from the repo root (needs your Gemini key in `.env`; no server needed):
  
 ```bash
 python eval/evaluate.py                    # retrieval and answers
 python eval/evaluate.py --retrieval-only   # retrieval only, no LLM calls
 ```
  
-The scoring logic is covered by `tests/test_eval.py`, which uses a small fixture and a fake embedder so it runs without an API key.
+**Latest run** (`gemini-embedding-001` index, `gemini-3.5-flash-lite` answers):
  
+| Metric | Result |
+|---|---|
+| Retrieval hit rate (top 3) | 9 / 9 (100%) |
+| Answer keyword accuracy | 9 / 9 (100%) |
+ 
+Read these numbers with care. The index holds only 10 chunks from one 6-page PDF, so the top 3 chunks already cover almost a third of it, and the expected-file check always passes when there is only one file. These are keyword checks, not a judgement of answer quality. The chunk size (500), overlap (50) and top-k (3) were chosen up front and have not been tuned against this evaluation.
+ 
+The scoring logic is covered by `tests/test_eval.py`, which uses a small fixture and a fake embedder so it runs without an API key.
+
 ---
  
 ## Key Technical Decisions
