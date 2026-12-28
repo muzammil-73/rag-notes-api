@@ -4,12 +4,12 @@ from langchain_core.documents import Document
 from app import api as api_module
 from app.deps import get_retriever_cached
 from app.main import app
-from rag.ingest import chunk_docs
+from rag.ingest import chunk_docs, load_docs
 
 client = TestClient(app)
 
 FAKE_CHUNKS = [
-    Document(page_content=f"Chunk {i} about discrete mathematics.", metadata={"source": "data/raw/notes.pdf"})
+    Document(page_content=f"Chunk {i} about HTTP caching.", metadata={"source": "data/raw/notes.pdf"})
     for i in range(3)
 ]
 
@@ -32,7 +32,7 @@ def test_ask_returns_answer_and_sources(monkeypatch):
     monkeypatch.setattr(api_module, "call_llm", lambda question, chunks: "A grounded answer.")
     app.dependency_overrides[get_retriever_cached] = lambda: FakeRetriever()
     try:
-        response = client.post("/ask", json={"question": "What is discrete mathematics?"})
+        response = client.post("/ask", json={"question": "What does a cache do?"})
     finally:
         app.dependency_overrides.clear()
 
@@ -59,3 +59,13 @@ def test_chunks_are_at_most_500_characters():
     chunks = chunk_docs([Document(page_content="word " * 1000)])
     assert len(chunks) > 1
     assert all(len(c.page_content) <= 500 for c in chunks)
+
+
+def test_load_docs_reads_markdown_and_text(tmp_path):
+    (tmp_path / "a.md").write_text("# Title\nSome notes.", encoding="utf-8")
+    (tmp_path / "b.txt").write_text("Plain text notes.", encoding="utf-8")
+    (tmp_path / "ignored.csv").write_text("x,y", encoding="utf-8")
+
+    docs = load_docs(str(tmp_path))
+
+    assert sorted(d.metadata["source"].rsplit("/", 1)[-1] for d in docs) == ["a.md", "b.txt"]

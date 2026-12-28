@@ -10,7 +10,6 @@ import pytest
 from langchain_community.vectorstores import Chroma
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
-from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "eval"))
@@ -40,7 +39,7 @@ FIXTURE_DOCS = [
     Document(page_content="Graphs model maps. The shortest route between two points uses graph algorithms.",
              metadata={"source": "data/raw/graphs.pdf"}),
     Document(page_content="Counting rules tell us how many valid passwords a system allows.",
-             metadata={"source": "data/raw\\counting.pdf"}),  # Windows-style path, as in the committed index
+             metadata={"source": "data/raw\\counting.pdf"}),  # Windows-style path
     Document(page_content="Bread needs flour, water, yeast and an oven.",
              metadata={"source": "data/raw/recipes.pdf"}),
 ]
@@ -100,13 +99,13 @@ def test_answer_accuracy_is_reported_separately(retriever):
     assert summary["retrieval_hit_rate"] == pytest.approx(2 / 3)
 
 
-def test_curated_questions_are_answerable_from_the_pdf():
+def test_curated_questions_are_answerable_from_their_source():
     questions = json.loads((ROOT / "eval" / "questions.json").read_text())
     assert len(questions) >= 5
 
-    pdf_text = " ".join(p.extract_text() for p in PdfReader(ROOT / "data" / "raw" / "Intro_to_Discrete_Math.pdf").pages)
-    pdf_text = " ".join(pdf_text.lower().split())
     for q in questions:
-        assert (ROOT / "data" / "raw" / q["expected_source"]).exists(), q["id"]
-        found = [kw for kw in q["expected_keywords"] if kw.lower() in pdf_text]
+        source = ROOT / "data" / "raw" / q["expected_source"]
+        assert source.exists(), q["id"]
+        text = " ".join(source.read_text(encoding="utf-8").lower().split())
+        found = [kw for kw in q["expected_keywords"] if kw.lower() in text]
         assert len(found) >= evaluate.MIN_KEYWORDS, (q["id"], found)
