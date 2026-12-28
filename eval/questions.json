@@ -1,20 +1,92 @@
 [
     {
         "id": 1,
-        "question": "What is discrete mathematics?",
-        "expected_keywords": ["finite", "distinct", "countable", "objects"],
-        "expected_source": "Intro_to_Discrete_Math.pdf"
+        "question": "What does a cache do on the web?",
+        "expected_keywords": [
+            "copy",
+            "round trip",
+            "origin"
+        ],
+        "expected_source": "sample_http_caching.md"
     },
     {
         "id": 2,
-        "question": "Why is discrete mathematics important in computing?",
-        "expected_keywords": ["computing", "discrete", "computers", "systems"],
-        "expected_source": "Intro_to_Discrete_Math.pdf"
+        "question": "What is the difference between a fresh and a stale response?",
+        "expected_keywords": [
+            "fresh",
+            "stale",
+            "lifetime",
+            "server"
+        ],
+        "expected_source": "sample_http_caching.md"
     },
     {
         "id": 3,
-        "question": "What kind of objects does discrete mathematics study?",
-        "expected_keywords": ["finite", "countable", "infinite", "separate"],
-        "expected_source": "Intro_to_Discrete_Math.pdf"
+        "question": "What does Cache-Control: max-age=600 mean?",
+        "expected_keywords": [
+            "600 seconds",
+            "fresh"
+        ],
+        "expected_source": "sample_http_caching.md"
+    },
+    {
+        "id": 4,
+        "question": "Does the no-cache directive mean a response is not cached?",
+        "expected_keywords": [
+            "revalidate",
+            "every reuse",
+            "keep"
+        ],
+        "expected_source": "sample_http_caching.md"
+    },
+    {
+        "id": 5,
+        "question": "Which directive should be used for responses with sensitive data?",
+        "expected_keywords": [
+            "no-store",
+            "not to keep",
+            "sensitive"
+        ],
+        "expected_source": "sample_http_caching.md"
+    },
+    {
+        "id": 6,
+        "question": "How does revalidation with an ETag work?",
+        "expected_keywords": [
+            "if-none-match",
+            "304",
+            "not modified"
+        ],
+        "expected_source": "sample_http_caching.md"
+    },
+    {
+        "id": 7,
+        "question": "What is the Vary header used for?",
+        "expected_keywords": [
+            "accept-language",
+            "separate copy",
+            "cache key"
+        ],
+        "expected_source": "sample_http_caching.md"
+    },
+    {
+        "id": 8,
+        "question": "How does cache busting work for static files?",
+        "expected_keywords": [
+            "content hash",
+            "file name",
+            "immutable"
+        ],
+        "expected_source": "sample_http_caching.md"
+    },
+    {
+        "id": 9,
+        "question": "What is the cache hit ratio?",
+        "expected_keywords": [
+            "share of requests",
+            "origin",
+            "latency"
+        ],
+        "expected_source": "sample_http_caching.md"
     }
-]   
+]
