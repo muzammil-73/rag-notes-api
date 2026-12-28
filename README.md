@@ -33,11 +33,11 @@ rag-notes-api/
 │   └── config.py      # Configuration placeholder
 ├── eval/
 │   ├── questions.json # Curated questions with expected keywords
-│   └── evaluate.py   # Runs questions through /ask and measures keyword coverage
+│   └── evaluate.py   # Scores retrieval hit rate and answer keyword accuracy
 ├── data/
 │   ├── raw/           # Source documents (PDFs)
 │   └── vectorstore/   # Persisted Chroma vector index
-├── tests/             # API tests (LLM and retriever are mocked, no key needed)
+├── tests/             # API and evaluation tests (no API key needed)
 ├── .env.example
 ├── requirements.txt
 └── README.md
@@ -145,15 +145,19 @@ The API returns the top 3 chunks as `sources`. `score` is currently a placeholde
  
 ## Evaluation Harness
  
-A simple evaluation script runs curated questions through the `/ask` endpoint and checks whether the answers contain expected keywords:
+`eval/questions.json` has 9 curated questions about the sample PDF. Each one lists the file it should be answered from (`expected_source`) and a few keywords that appear in that part of the PDF (`expected_keywords`). `eval/evaluate.py` scores two things separately:
  
-Start the server first (see How to Run), then in another terminal:
+- **Retrieval hit rate:** a question is a hit when the top 3 retrieved chunks come from the expected file *and* together contain at least 2 of the expected keywords. With only one PDF in the index, the file check always passes, so the keyword check is what actually measures retrieval for now.
+- **Answer keyword accuracy:** a question passes when the generated answer contains at least 2 of the expected keywords.
+ 
+Both are simple keyword checks, not a human judgement of answer quality. Run from the repo root (needs your Gemini key in `.env`; no server needed):
  
 ```bash
-python eval/evaluate.py
+python eval/evaluate.py                    # retrieval and answers
+python eval/evaluate.py --retrieval-only   # retrieval only, no LLM calls
 ```
  
-There are currently 3 questions. Each is marked PASS if at least 2 expected keywords appear in the answer. This is a rough end-to-end check of retrieval and generation together. It does not score retrieval on its own.
+The scoring logic is covered by `tests/test_eval.py`, which uses a small fixture and a fake embedder so it runs without an API key.
  
 ---
  
@@ -182,7 +186,7 @@ There are currently 3 questions. Each is marked PASS if at least 2 expected keyw
 - Add a frontend UI - a simple HTML/JS interface for non-technical users to ask questions without using the Swagger docs
 - Support multiple document types (`.md`, `.txt`) in addition to PDFs
 - Return actual similarity scores from Chroma instead of placeholder 0.0
-- Expand the evaluation harness with more questions and formal retrieval metrics (Recall@K)
+- Expand the evaluation set and add more documents, so the source check means something
 - Add Docker support for easy deployment
 
 ---

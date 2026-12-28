@@ -16,5 +16,41 @@
         "question": "What kind of objects does discrete mathematics study?",
         "expected_keywords": ["finite", "countable", "infinite", "separate"],
         "expected_source": "Intro_to_Discrete_Math.pdf"
+    },
+    {
+        "id": 4,
+        "question": "What kinds of problems can discrete mathematics help solve?",
+        "expected_keywords": ["shortest route", "passwords", "matrices", "scheduled"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
+    },
+    {
+        "id": 5,
+        "question": "Which areas of computer science are built on discrete mathematics?",
+        "expected_keywords": ["cryptography", "automata", "algorithms", "database", "networks"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
+    },
+    {
+        "id": 6,
+        "question": "How are data and time represented in computation?",
+        "expected_keywords": ["bits", "clock cycles", "discrete steps"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
+    },
+    {
+        "id": 7,
+        "question": "How is discrete mathematics different from classical mathematics?",
+        "expected_keywords": ["real numbers", "continuous", "calculus", "techniques"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
+    },
+    {
+        "id": 8,
+        "question": "What is the goal of studying discrete mathematics?",
+        "expected_keywords": ["mathematical maturity", "arguments", "reasoning"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
+    },
+    {
+        "id": 9,
+        "question": "How should a student study to succeed in discrete mathematics?",
+        "expected_keywords": ["textbook", "exercises", "practice"],
+        "expected_source": "Intro_to_Discrete_Math.pdf"
     }
-]   
+]
